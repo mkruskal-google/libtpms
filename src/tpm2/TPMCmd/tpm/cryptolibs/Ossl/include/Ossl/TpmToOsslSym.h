@@ -82,9 +82,17 @@ typedef void (*TpmCryptSetSymKeyCall_t)(const BYTE* in, BYTE* out, void* keySche
 // When using these calls, to call the AES block encryption code, the caller
 // should use:
 //      TpmCryptEncryptAES(SWIZZLE(keySchedule, in, out));
-#define TpmCryptEncryptAES AES_encrypt
-#define TpmCryptDecryptAES AES_decrypt
-#define tpmKeyScheduleAES  AES_KEY
+#define tpmKeyScheduleAES AES_KEY
+
+static inline void TpmCryptEncryptAES(const BYTE* in, BYTE* out, void* keySchedule)
+{
+    AES_encrypt(in, out, (const tpmKeyScheduleAES*)keySchedule);
+}
+
+static inline void TpmCryptDecryptAES(const BYTE* in, BYTE* out, void* keySchedule)
+{
+    AES_decrypt(in, out, (const tpmKeyScheduleAES*)keySchedule);
+}
 
 #include "TpmToOsslSymTDES.h" // libtpms added
 
@@ -99,9 +107,18 @@ typedef void (*TpmCryptSetSymKeyCall_t)(const BYTE* in, BYTE* out, void* keySche
 
 // Macros to alias encryption calls to specific algorithms. This should be used
 // sparingly.
-#define TpmCryptEncryptSM4 SM4_encrypt
-#define TpmCryptDecryptSM4 SM4_decrypt
-#define tpmKeyScheduleSM4  SM4_KEY
+#define tpmKeyScheduleSM4 SM4_KEY
+#if ALG_SM4
+static inline void TpmCryptEncryptSM4(const BYTE* in, BYTE* out, void* keySchedule)
+{
+    SM4_encrypt(in, out, (const tpmKeyScheduleSM4*)keySchedule);
+}
+
+static inline void TpmCryptDecryptSM4(const BYTE* in, BYTE* out, void* keySchedule)
+{
+    SM4_decrypt(in, out, (const tpmKeyScheduleSM4*)keySchedule);
+}
+#endif  // ALG_SM4
 
 //***************************************************************
 //** Links to the OpenSSL CAMELLIA code
@@ -114,9 +131,20 @@ typedef void (*TpmCryptSetSymKeyCall_t)(const BYTE* in, BYTE* out, void* keySche
 
 // Macros to alias encryption calls to specific algorithms. This should be used
 // sparingly.
-#define TpmCryptEncryptCAMELLIA Camellia_encrypt
-#define TpmCryptDecryptCAMELLIA Camellia_decrypt
-#define tpmKeyScheduleCAMELLIA  CAMELLIA_KEY
+#define tpmKeyScheduleCAMELLIA CAMELLIA_KEY
+#if ALG_CAMELLIA
+static inline void TpmCryptEncryptCAMELLIA(
+    const BYTE* in, BYTE* out, void* keySchedule)
+{
+    Camellia_encrypt(in, out, (const tpmKeyScheduleCAMELLIA*)keySchedule);
+}
+
+static inline void TpmCryptDecryptCAMELLIA(
+    const BYTE* in, BYTE* out, void* keySchedule)
+{
+    Camellia_decrypt(in, out, (const tpmKeyScheduleCAMELLIA*)keySchedule);
+}
+#endif  // ALG_CAMELLIA
 
 // Forward reference
 
